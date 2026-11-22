@@ -424,6 +424,7 @@ class BusHub75Matrix : public Bus {
     void show() override;
     void setBrightness(uint8_t b) override;
     size_t getPins(uint8_t* pinArray = nullptr) const override;
+    uint8_t getColorOrder() const override { return _colorOrder; } // applied via data pin swap; must be reported so cfg.json keeps it
     void deallocatePins();
     void cleanup();
 
@@ -442,6 +443,7 @@ class BusHub75Matrix : public Bus {
     uint8_t _cols = 1; // panels per column
     bool _isVirtual = false; // note: this is not strictly needed but there are padding bytes here anyway
     bool _isQuadScan = false;
+    uint8_t _colorOrder = COL_ORDER_RGB;
     CRGB *_ledBuffer = nullptr; // note: using uint32_t buffer is only 2% faster and not worth the extra RAM
     byte *_ledsDirty = nullptr;
     // workaround for missing constants on include path for non-MM

@@ -1,0 +1,5 @@
+{
+  "name": "open_meteo_weather",
+  "build": { "libArchive": false },
+  "dependencies": {}
+}
