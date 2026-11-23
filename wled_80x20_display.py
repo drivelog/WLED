@@ -26,6 +26,7 @@ class DisplayValues:
     hot_water_temperature: float | None = None
     hot_water_power: float | None = None
     heat_pump_on: bool | None = None
+    heat_pump_frequency: float | None = None
     heat_pump_power: float | None = None
     heat_pump_outlet: float | None = None
     battery_soc: float | None = None
@@ -115,6 +116,8 @@ def on_house_message(client: mqtt.Client, userdata: Any, message: mqtt.MQTTMessa
             value = plain_number(message.payload)
             if value is not None:
                 values.heat_pump_on = value != 0
+        elif message.topic == "jeisha/main/Compressor_Freq":
+            values.heat_pump_frequency = plain_number(message.payload)
         elif message.topic == "jeisha/main/Heat_Power_Consumption":
             values.heat_pump_power = plain_number(message.payload)
         elif message.topic == "jeisha/main/Main_Outlet_Temp":
@@ -213,6 +216,7 @@ def connect_clients() -> list[mqtt.Client]:
         "tele/tasmota_esp32c3_heizung/SENSOR",
         "tele/brauchwasser_wp/SENSOR",
         "jeisha/main/Heatpump_State",
+        "jeisha/main/Compressor_Freq",
         "jeisha/main/Heat_Power_Consumption",
         "jeisha/main/Main_Outlet_Temp",
     ):
