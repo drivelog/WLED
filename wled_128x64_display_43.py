@@ -45,9 +45,10 @@ MQTT_CLIENT_PREFIX = "wled-display-43"  # must differ from _247, brokers drop cl
 PANEL_WIDTH = 64
 MAX_SEGMENTS = 10  # segment ids 0..MAX_SEGMENTS-1 are managed (unused ones get cleared)
 
-TIME_COLOR = (255, 190, 110)
-WEEKDAY_COLOR = (0, 170, 255)
-DATE_COLOR = (0, 230, 110)
+RED = (255, 0, 0)                        # clock, weekday and date in red, as in _247
+TIME_COLOR = RED
+WEEKDAY_COLOR = RED
+DATE_COLOR = RED
 WEATHER_COLOR = (255, 150, 0)
 BATTERY_CHARGE_COLOR = (0, 220, 80)      # same colors as the AKKU value in _247
 BATTERY_DISCHARGE_COLOR = (255, 60, 0)

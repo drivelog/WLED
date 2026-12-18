@@ -40,6 +40,7 @@ YELLOW = (255, 190, 0)
 ORANGE = (255, 120, 0)
 PINK = (255, 80, 160)
 RED = (255, 0, 0)
+DARK_GREEN = (0, 110, 0)
 
 # Slot 1 in the controller is ST-SimpleSquare_20px.wbf.
 SIMPLE_SQUARE_FONT_SELECTOR = 64
@@ -412,7 +413,7 @@ def send_page(
     elif page_index == 2:
         # Compact 20-pixel SimpleSquare rows leave room for the data strip.
         minute_key = now.toordinal() * 1440 + now.hour * 60 + now.minute
-        page_colors = (RED, RED, RED)
+        page_colors = (RED, DARK_GREEN, RED)  # weekday, date, clock
         used_colors = {*page_colors, YELLOW, CYAN}
         available_greeting_colors = tuple(
             color for color in (WHITE, BLUE, CYAN, GREEN, YELLOW, ORANGE, PINK)
