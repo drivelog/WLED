@@ -10,7 +10,6 @@ from __future__ import annotations
 import argparse
 import json
 from math import acos, cos, degrees, pi, radians, sin, tan
-import random
 import signal
 import socket
 import traceback
@@ -38,9 +37,12 @@ CYAN = (0, 190, 255)
 GREEN = (0, 220, 80)
 YELLOW = (255, 190, 0)
 ORANGE = (255, 120, 0)
-PINK = (255, 80, 160)
 DARK_GREEN = (0, 100, 0)  # #006400
 DARK_RED = (139, 0, 0)  # #8B0000
+WEATHER_COLOR = (205, 133, 0)  # #CD8500
+# Bottom row of the clock page, about 25% darker than YELLOW and CYAN.
+VALUE_YELLOW = (191, 143, 0)
+VALUE_CYAN = (0, 143, 191)
 
 # Slot 1 in the controller is ST-SimpleSquare_20px.wbf.
 SIMPLE_SQUARE_FONT_SELECTOR = 64
@@ -412,14 +414,7 @@ def send_page(
         segments.extend({"id": segment_id, "stop": 0} for segment_id in range(1, 9))
     elif page_index == 2:
         # Compact 20-pixel SimpleSquare rows leave room for the data strip.
-        minute_key = now.toordinal() * 1440 + now.hour * 60 + now.minute
         page_colors = (DARK_RED, DARK_GREEN, DARK_RED)  # weekday, date, clock
-        used_colors = {*page_colors, YELLOW, CYAN}
-        available_greeting_colors = tuple(
-            color for color in (WHITE, BLUE, CYAN, GREEN, YELLOW, ORANGE, PINK)
-            if color not in used_colors
-        )
-        greeting_color = random.Random(minute_key + 41).choice(available_greeting_colors)
         with mqtt_source.values_lock:
             battery_text = f"{value_text(mqtt_source.values.battery_soc)}%"
             outside_text = f"{value_text(mqtt_source.values.outside_temperature, 1)} C"
@@ -439,22 +434,22 @@ def send_page(
             # WLED resolves these tokens every second, avoiding redraw flashes.
             text_segment(2, 1, 127, 30, 48, "#HH0:#MM0:#SS0", page_colors[2], SIMPLE_SQUARE_FONT_SELECTOR, custom_font=True),
             {
-                **data_segment(3, 0, 0, battery_text, YELLOW),
+                **data_segment(3, 0, 0, battery_text, VALUE_YELLOW),
                 "start": 1, "stop": 27, "startY": 54, "stopY": 63,
                 "c2": 192, "frz": False, "on": True, "bri": 255,
             },
             {
-                **data_segment(4, 0, 0, pv_text, YELLOW),
+                **data_segment(4, 0, 0, pv_text, VALUE_YELLOW),
                 "start": 43, "stop": 85, "startY": 54, "stopY": 63,
                 "c2": 192, "frz": False, "on": True, "bri": 255,
             },
             {
-                **data_segment(5, 1, 0, outside_text, CYAN),
+                **data_segment(5, 1, 0, outside_text, VALUE_CYAN),
                 "start": 93, "stop": 127, "startY": 54, "stopY": 63,
                 "c2": 192, "frz": False, "on": True, "bri": 255,
             },
             # Use the eight-pixel font in the free row above the data values.
-            text_segment(6, 1, 127, 46, 54, forecast_text, greeting_color, 128, speed=255),
+            text_segment(6, 1, 127, 46, 54, forecast_text, WEATHER_COLOR, 128, speed=255),
         ]
         segments.extend({"id": segment_id, "stop": 0} for segment_id in range(7, 9))
     # AI: end
