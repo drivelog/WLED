@@ -28,7 +28,7 @@ DEFAULT_BRIGHTNESS = 150
 DEFAULT_NTP_SERVER = "0.wled.pool.ntp.org"
 DEFAULT_LATITUDE = 51.340632
 DEFAULT_LONGITUDE = 12.374733
-NIGHT_BRIGHTNESS = 2
+NIGHT_BRIGHTNESS = 4
 DISPLAY_LOCK_PORT = 48128
 
 WHITE = (255, 255, 255)
@@ -531,7 +531,7 @@ def arguments() -> argparse.Namespace:
         type=int,
         choices=range(NIGHT_BRIGHTNESS, 151),
         default=DEFAULT_BRIGHTNESS,
-        help="Maximum daytime brightness; night brightness remains 2 (default: 150)",
+        help=f"Maximum daytime brightness; night brightness remains {NIGHT_BRIGHTNESS} (default: 150)",
     )
     parser.add_argument("--latitude", type=float, default=DEFAULT_LATITUDE, help="Location latitude (default: Leipzig)")
     parser.add_argument("--longitude", type=float, default=DEFAULT_LONGITUDE, help="Location longitude (default: Leipzig)")
