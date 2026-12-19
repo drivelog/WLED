@@ -38,7 +38,7 @@ GREEN = (0, 220, 80)
 YELLOW = (255, 190, 0)
 ORANGE = (255, 120, 0)
 DARK_GREEN = (0, 100, 0)  # #006400
-BORDEAUX = (128, 0, 56)  # #800038
+BORDEAUX = (95, 2, 31)  # #5F021F
 WEATHER_COLOR = (205, 133, 0)  # #CD8500
 # Bottom row of the clock page, about 25% darker than YELLOW and CYAN.
 VALUE_YELLOW = (191, 143, 0)
