@@ -39,6 +39,7 @@ YELLOW = (255, 190, 0)
 ORANGE = (255, 120, 0)
 DARK_GREEN = (0, 100, 0)  # #006400
 BORDEAUX = (102, 1, 20)  # #660114
+WEEKDAY_RED = (102, 1, 0)  # #660100, BORDEAUX without blue
 WEATHER_COLOR = (205, 133, 0)  # #CD8500
 # Bottom row of the clock page, about 25% darker than YELLOW and CYAN.
 VALUE_YELLOW = (191, 143, 0)
@@ -414,7 +415,7 @@ def send_page(
         segments.extend({"id": segment_id, "stop": 0} for segment_id in range(1, 9))
     elif page_index == 2:
         # Compact 20-pixel SimpleSquare rows leave room for the data strip.
-        page_colors = (BORDEAUX, DARK_GREEN, BORDEAUX)  # weekday, date, clock
+        page_colors = (WEEKDAY_RED, DARK_GREEN, BORDEAUX)  # weekday, date, clock
         with mqtt_source.values_lock:
             battery_text = f"{value_text(mqtt_source.values.battery_soc)}%"
             outside_text = f"{value_text(mqtt_source.values.outside_temperature, 1)} C"
