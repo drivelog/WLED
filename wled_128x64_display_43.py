@@ -45,14 +45,17 @@ MQTT_CLIENT_PREFIX = "wled-display-43"  # must differ from _247, brokers drop cl
 PANEL_WIDTH = 64
 MAX_SEGMENTS = 10  # segment ids 0..MAX_SEGMENTS-1 are managed (unused ones get cleared)
 
-RED = (255, 0, 0)                        # clock, weekday and date in red, as in _247
-TIME_COLOR = RED
-WEEKDAY_COLOR = RED
-DATE_COLOR = RED
-WEATHER_COLOR = (255, 150, 0)
-BATTERY_CHARGE_COLOR = (0, 220, 80)      # same colors as the AKKU value in _247
-BATTERY_DISCHARGE_COLOR = (255, 60, 0)
-OUTSIDE_COLOR = (0, 190, 255)            # CYAN, as the AUSS value in _247
+# Same scheme as the clock page in _247 (Display_Aussen_001.py)
+FIR_GREEN = (0, 60, 20)                  # #003C14, CLOCK_PAGE_GREEN in _247
+BURGUNDY = (55, 0, 18)                   # #370012, CLOCK_PAGE_RED in _247
+DIM_YELLOW = (50, 45, 0)                 # #322D00, WEATHER_COLOR in _247
+TIME_COLOR = FIR_GREEN
+WEEKDAY_COLOR = FIR_GREEN
+DATE_COLOR = BURGUNDY
+WEATHER_COLOR = DIM_YELLOW
+BATTERY_CHARGE_COLOR = BURGUNDY          # values in burgundy, as the bottom row in _247
+BATTERY_DISCHARGE_COLOR = BURGUNDY
+OUTSIDE_COLOR = BURGUNDY
 NO_VALUE_COLOR = (90, 90, 90)
 
 # Built-in WLED fonts, selected by c2 = map(c2, 0, 255, 0, 4), see wled00/fontmanager.cpp:
@@ -84,7 +87,7 @@ TOP_Y_SHIFT = 100
 # pixel gap to the clock (only the first descender row of g/p/y lands there).
 TICKER_ROWS = (5, 11)
 TICKER_Y_SHIFT = 128
-TICKER_COLOR = (200, 120, 255)
+TICKER_COLOR = DIM_YELLOW
 TICKER_SPEED = 170          # same scroll speed as the weather ticker
 TICKER_REFRESH_SECONDS = 60  # a changed text restarts the scroll, so update it only once a minute
 TOP_GAP = 2               # minimum empty columns between the three top-row values
@@ -106,7 +109,7 @@ TINY_WIDTHS = {
     "a": 4, "b": 4, "c": 3, "d": 4, "e": 4, "g": 4, "h": 4, "i": 1, "k": 4, "l": 1, "m": 5, "n": 4, "o": 4,
     "p": 4, "r": 3, "s": 4, "t": 3, "u": 4, "v": 4, "w": 5, "y": 4, "z": 4,
 }
-PV_COLOR = (255, 190, 0)   # YELLOW, as the PV value in _247
+PV_COLOR = BURGUNDY
 PV_SIMULATION_W: float | None = None  # preview value (e.g. 6789); None shows the live MQTT value
 
 # Weekday (left) and date "22.Nov" (right) share one row: the widest date is 26 px, so every weekday
