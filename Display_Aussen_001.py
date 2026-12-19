@@ -38,7 +38,7 @@ GREEN = (0, 220, 80)
 YELLOW = (255, 190, 0)
 ORANGE = (255, 120, 0)
 DARK_GREEN = (0, 70, 0)  # #004600
-CLOCK_PAGE_RED = (55, 0, 0)  # #370000, everything on the clock page except the date
+CLOCK_PAGE_RED = (55, 0, 0)  # #370000, clock page except date and weather ticker
 
 # Slot 1 in the controller is ST-SimpleSquare_20px.wbf.
 SIMPLE_SQUARE_FONT_SELECTOR = 64
@@ -445,7 +445,7 @@ def send_page(
                 "c2": 192, "frz": False, "on": True, "bri": 255,
             },
             # Use the eight-pixel font in the free row above the data values.
-            text_segment(6, 1, 127, 46, 54, forecast_text, CLOCK_PAGE_RED, 128, speed=255),
+            text_segment(6, 1, 127, 46, 54, forecast_text, DARK_GREEN, 128, speed=255),
         ]
         segments.extend({"id": segment_id, "stop": 0} for segment_id in range(7, 9))
     # AI: end
