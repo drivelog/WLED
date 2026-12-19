@@ -4,6 +4,8 @@ Takes the segments of a dashboard and renders them the way the firmware does:
   - wled00/FX.cpp        mode_2Dscrollingtext(): token expansion, text width, centering, scrolling
   - wled00/fontmanager.* .wbf font parsing and glyph drawing (same font files as on the controller)
   - wled00/FX_fcn.cpp    WS2812FX::blendSegment(): segment order and blend modes (top, stencil, ...)
+  - wled00/FX.cpp        mode_particlepit() (PS Ballpit, fx 192, the snow): approximated, the
+                         motion follows the particle system, the random flakes differ
 
 Segment sources:
   live    read /json/state, /json/info and the .wbf fonts from the controller (what it shows now)
@@ -28,6 +30,7 @@ from __future__ import annotations
 import argparse
 import importlib
 import json
+import random
 import sys
 import types
 from dataclasses import dataclass, field
@@ -162,6 +165,8 @@ class SimSegment:
     aux1: int = 0
     step: int = 0
     buffer: list[list[tuple[int, int, int]]] = field(default_factory=list)
+    particles: list[list[float]] | None = None  # fx 192: [x, y, vx, vy] in PS units, y up
+    call: int = 0                               # fx 192: frame counter (SEGMENT.call)
 
     @property
     def x0(self) -> int: return self.cfg["start"]
@@ -275,13 +280,86 @@ def render_scrolling_text(seg: SimSegment, fonts: FontStore, now_ms: int, local_
         x_off += advance
 
 
-def blend(mode: int, top: tuple, bottom: tuple) -> tuple:
-    """Subset of blendSegment() modes used by the dashboards: 0 top, 1 bottom, 16 stencil."""
+PS_RADIUS = 64          # wled00/FXparticleSystem.h PS_P_RADIUS: subpixels per pixel
+PS_MAXSPEED = 120       # PS_P_MAXSPEED
+SNOW_WARMUP_FRAMES = 3000  # run the snow ~70 s before the first frame so it starts in steady state
+
+
+def step_particlepit(seg: SimSegment, rng: random.Random) -> None:
+    """One frame of mode_particlepit() (PS Ballpit, fx 192) as the dashboards configure it.
+
+    Approximation of wled00/FX.cpp mode_particlepit() and wled00/FXparticleSystem.cpp:
+    spawn above the panel, gravity 8 (= +1 speed every other frame), friction every 6th frame,
+    no collisions, no ground, optional wrap in x. Particle lifetime is ignored (flakes leave
+    the panel at the bottom long before it ends). Random numbers differ from the controller.
+    """
+    cfg = seg.cfg
+    speed, intensity = cfg.get("sx", 128), cfg.get("ix", 128)
+    max_x, max_y = (seg.width - 1) * PS_RADIUS, (seg.height - 1) * PS_RADIUS
+    if seg.particles is None:
+        seg.particles = []
+    if intensity > 0 and seg.call % (128 - (intensity >> 1)) == 0:
+        vx = (rng.randrange(speed >> 1) if speed >> 1 else 0) - (speed >> 2)
+        vy = round(-5 + (-100 + 5) * speed / 255)  # map(speed, 0, 255, -5, -100)
+        seg.particles.append([rng.randrange(max_x), max_y * 2, vx, vy])
+    if seg.call % 2 == 0:  # gravity 8 in 3.4 fixed point: dv = 1 every other frame
+        for p in seg.particles:
+            p[3] = max(-PS_MAXSPEED, p[3] - 1)
+    friction = (50 - speed) if speed < 50 else 1 + bool(cfg.get("o1"))
+    if seg.call % 6 == 0:
+        for p in seg.particles:
+            p[2] = int(p[2] * (255 - friction) / 255)
+            p[3] = int(p[3] * (255 - friction) / 255)
+    alive = []
+    for p in seg.particles:
+        p[0] += p[2]
+        p[1] += p[3]
+        if cfg.get("o1"):
+            p[0] %= max_x + PS_RADIUS
+        if p[1] >= -PS_RADIUS and 0 <= p[0] <= max_x + PS_RADIUS:  # kill out of bounds
+            alive.append(p)
+    seg.particles = alive
+    seg.call += 1
+
+
+def render_particlepit(seg: SimSegment) -> None:
+    """Draw the flakes anti-aliased over 2x2 pixels like the PS renderer (size 0 particles)."""
+    seg.buffer = [[(0, 0, 0)] * seg.width for _ in range(seg.height)]
+    acc = [[0.0] * seg.width for _ in range(seg.height)]
+    for x, y, _, _ in seg.particles or []:
+        fx, fy = x / PS_RADIUS, y / PS_RADIUS
+        ix, iy = int(fx // 1), int(fy // 1)
+        dx, dy = fx - ix, fy - iy
+        for ox, oy, w in ((0, 0, (1 - dx) * (1 - dy)), (1, 0, dx * (1 - dy)),
+                          (0, 1, (1 - dx) * dy), (1, 1, dx * dy)):
+            px, py = ix + ox, iy + oy
+            if seg.cfg.get("o1"):
+                px %= seg.width
+            row = seg.height - 1 - py  # PS y points up
+            if 0 <= px < seg.width and 0 <= row < seg.height:
+                acc[row][px] += w
+    base = tuple(seg.cfg.get("col", [[255, 255, 255]])[0][:3]) if seg.cfg.get("pal", 0) else (255, 255, 255)
+    for row in range(seg.height):
+        for px in range(seg.width):
+            a = min(1.0, acc[row][px])
+            if a > 0:
+                seg.buffer[row][px] = tuple(round(c * a) for c in base)
+
+
+def blend(mode: int, top: tuple, bottom: tuple, opacity: int = 255) -> tuple:
+    """Subset of blendSegment() modes used by the dashboards: 0 top, 1 bottom, 16 stencil.
+
+    The segment opacity ("bri") then mixes the result with the pixel below (color_blend()).
+    """
     if mode == 1:
-        return bottom
-    if mode == 16:
-        return top if any(top) else bottom
-    return top
+        result = bottom
+    elif mode == 16:
+        result = top if any(top) else bottom
+    else:
+        result = top
+    if opacity >= 255:
+        return result
+    return tuple(b + (r - b) * opacity // 255 for r, b in zip(result, bottom))
 
 
 class Simulator:
@@ -290,6 +368,11 @@ class Simulator:
         self.fonts = fonts
         self.start = start
         self.segments = [SimSegment(cfg) for cfg in segments]
+        self.rng = random.Random(1)
+        for seg in self.segments:
+            if seg.cfg.get("fx") == 192 and seg.active():
+                for _ in range(SNOW_WARMUP_FRAMES):
+                    step_particlepit(seg, self.rng)
 
     def frame(self, now_ms: int) -> list[list[tuple[int, int, int]]]:
         local_time = self.start + timedelta(milliseconds=now_ms)
@@ -299,15 +382,19 @@ class Simulator:
                 continue
             if seg.cfg.get("fx") == 122:
                 render_scrolling_text(seg, self.fonts, now_ms, local_time)
+            elif seg.cfg.get("fx") == 192:
+                step_particlepit(seg, self.rng)
+                render_particlepit(seg)
             else:
                 color = tuple(seg.cfg.get("col", [[0, 0, 0]])[0][:3])
                 seg.buffer = [[color] * seg.width for _ in range(seg.height)]  # other effects: solid
             mode = seg.cfg.get("bm", 0)
+            opacity = seg.cfg.get("bri", 255)
             for y in range(seg.height):
                 for x in range(seg.width):
                     px, py = seg.x0 + x, seg.y0 + y
                     if 0 <= px < self.width and 0 <= py < self.height:
-                        pixels[py][px] = blend(mode, seg.buffer[y][x], pixels[py][px])
+                        pixels[py][px] = blend(mode, seg.buffer[y][x], pixels[py][px], opacity)
         return pixels
 
 
