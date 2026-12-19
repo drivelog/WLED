@@ -38,7 +38,7 @@ DEFAULT_BRIGHTNESS = 150
 DEFAULT_NTP_SERVER = "0.wled.pool.ntp.org"
 DEFAULT_LATITUDE = 51.340632
 DEFAULT_LONGITUDE = 12.374733
-NIGHT_BRIGHTNESS = 4
+NIGHT_BRIGHTNESS = 6
 DISPLAY_LOCK_PORT = 48143  # _247 uses 48128; a separate port lets both dashboards run side by side
 MQTT_CLIENT_PREFIX = "wled-display-43"  # must differ from _247, brokers drop clients with duplicate IDs
 
@@ -46,10 +46,10 @@ PANEL_WIDTH = 64
 MAX_SEGMENTS = 10  # segment ids 0..MAX_SEGMENTS-1 are managed (unused ones get cleared)
 
 # Same scheme as the clock page in _247 (Display_Aussen_001.py)
-FIR_GREEN = (0, 60, 20)                  # #003C14, CLOCK_PAGE_GREEN in _247
-BURGUNDY = (55, 0, 18)                   # #370012, CLOCK_PAGE_RED in _247
+FIR_GREEN = (0, 60, 12)                  # #003C0C, CLOCK_PAGE_GREEN in _247
+BURGUNDY = (55, 0, 12)                   # #37000C, CLOCK_PAGE_RED in _247
 DIM_YELLOW = (50, 45, 0)                 # #322D00, WEATHER_COLOR in _247
-TIME_COLOR = (110, 0, 36)                # #6E0024, burgundy at twice the brightness
+TIME_COLOR = (110, 0, 24)                # #6E0018, burgundy at twice the brightness
 WEEKDAY_COLOR = FIR_GREEN
 DATE_COLOR = BURGUNDY
 WEATHER_COLOR = DIM_YELLOW

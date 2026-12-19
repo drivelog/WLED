@@ -28,7 +28,7 @@ DEFAULT_BRIGHTNESS = 150
 DEFAULT_NTP_SERVER = "0.wled.pool.ntp.org"
 DEFAULT_LATITUDE = 51.340632
 DEFAULT_LONGITUDE = 12.374733
-NIGHT_BRIGHTNESS = 4
+NIGHT_BRIGHTNESS = 6
 DISPLAY_LOCK_PORT = 48128
 
 WHITE = (255, 255, 255)
@@ -38,8 +38,8 @@ GREEN = (0, 220, 80)
 YELLOW = (255, 190, 0)
 ORANGE = (255, 120, 0)
 # Clock page colors
-CLOCK_PAGE_GREEN = (0, 60, 20)  # #003C14 fir green: weekday and clock
-CLOCK_PAGE_RED = (55, 0, 18)  # #370012 dark burgundy: date and bottom row values
+CLOCK_PAGE_GREEN = (0, 60, 12)  # #003C0C fir green: weekday and clock
+CLOCK_PAGE_RED = (55, 0, 12)  # #37000C dark burgundy: date and bottom row values
 WEATHER_COLOR = (50, 45, 0)  # #322D00 dimmed yellow for the weather ticker
 
 # Slot 1 in the controller is ST-SimpleSquare_20px.wbf.
