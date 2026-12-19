@@ -38,8 +38,8 @@ GREEN = (0, 220, 80)
 YELLOW = (255, 190, 0)
 ORANGE = (255, 120, 0)
 # Clock page colors
-CLOCK_PAGE_COLOR = (0, 70, 0)  # #004600 dark green: weekday, clock and values
-DATE_COLOR = (55, 0, 0)  # #370000 dark red
+CLOCK_PAGE_GREEN = (0, 70, 0)  # #004600 dark green: weekday and clock
+CLOCK_PAGE_RED = (55, 0, 0)  # #370000 dark red: date and bottom row values
 WEATHER_COLOR = (50, 50, 50)  # #323232 dimmed white for the weather ticker
 
 # Slot 1 in the controller is ST-SimpleSquare_20px.wbf.
@@ -412,7 +412,7 @@ def send_page(
         segments.extend({"id": segment_id, "stop": 0} for segment_id in range(1, 9))
     elif page_index == 2:
         # Compact 20-pixel SimpleSquare rows leave room for the data strip.
-        page_colors = (CLOCK_PAGE_COLOR, DATE_COLOR, CLOCK_PAGE_COLOR)  # weekday, date, clock
+        page_colors = (CLOCK_PAGE_GREEN, CLOCK_PAGE_RED, CLOCK_PAGE_GREEN)  # weekday, date, clock
         with mqtt_source.values_lock:
             battery_text = f"{value_text(mqtt_source.values.battery_soc)}%"
             outside_text = f"{value_text(mqtt_source.values.outside_temperature, 1)} C"
@@ -432,17 +432,17 @@ def send_page(
             # WLED resolves these tokens every second, avoiding redraw flashes.
             text_segment(2, 1, 127, 30, 48, "#HH0:#MM0:#SS0", page_colors[2], SIMPLE_SQUARE_FONT_SELECTOR, custom_font=True),
             {
-                **data_segment(3, 0, 0, battery_text, CLOCK_PAGE_COLOR),
+                **data_segment(3, 0, 0, battery_text, CLOCK_PAGE_RED),
                 "start": 1, "stop": 27, "startY": 54, "stopY": 63,
                 "c2": 192, "frz": False, "on": True, "bri": 255,
             },
             {
-                **data_segment(4, 0, 0, pv_text, CLOCK_PAGE_COLOR),
+                **data_segment(4, 0, 0, pv_text, CLOCK_PAGE_RED),
                 "start": 43, "stop": 85, "startY": 54, "stopY": 63,
                 "c2": 192, "frz": False, "on": True, "bri": 255,
             },
             {
-                **data_segment(5, 1, 0, outside_text, CLOCK_PAGE_COLOR),
+                **data_segment(5, 1, 0, outside_text, CLOCK_PAGE_RED),
                 "start": 93, "stop": 127, "startY": 54, "stopY": 63,
                 "c2": 192, "frz": False, "on": True, "bri": 255,
             },
