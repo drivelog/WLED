@@ -38,7 +38,7 @@ GREEN = (0, 220, 80)
 YELLOW = (255, 190, 0)
 ORANGE = (255, 120, 0)
 # Clock page colors
-CLOCK_PAGE_GREEN = (0, 70, 0)  # #004600 dark green: weekday and clock
+CLOCK_PAGE_GREEN = (0, 60, 28)  # #003C1C fir green: weekday and clock
 CLOCK_PAGE_RED = (55, 0, 0)  # #370000 dark red: date and bottom row values
 WEATHER_COLOR = (50, 45, 0)  # #322D00 dimmed yellow for the weather ticker
 
