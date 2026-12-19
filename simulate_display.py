@@ -345,7 +345,7 @@ class Scene:
 
 DISPLAYS = {
     # display: (dashboard module, controller base URL, panel width, panel height)
-    "43": ("wled_128x64_display_43", "http://192.168.178.43", 64, 32),
+    "43": ("wled_128x64_display_43", "http://192.168.178.45", 64, 32),
     "247": ("Display_Aussen_001", "http://192.168.178.247", 128, 64),
 }
 

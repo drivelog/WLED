@@ -13,7 +13,7 @@ from tkinter import messagebox
 SCRIPT_FOLDER = Path(r"S:\shares\Projekte\python\pm2")
 DISPLAY_SCRIPTS = (
     SCRIPT_FOLDER / "wled_128x64_display_247.py",  # 128x64 matrix at 192.168.178.247
-    SCRIPT_FOLDER / "wled_128x64_display_43.py",   # 64x32 matrix at 192.168.178.43
+    SCRIPT_FOLDER / "wled_128x64_display_43.py",   # 64x32 matrix at 192.168.178.45
 )
 
 

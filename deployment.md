@@ -14,7 +14,7 @@ so the runtime folder is `/mnt/projekte/python/pm2`.
 |---|---|---|
 | `start_gui.py` | `start_gui.py` | Launches and watches both dashboards |
 | `Display_Aussen_001.py` | `wled_128x64_display_247.py` | 128x64 display at `192.168.178.247` |
-| `wled_128x64_display_43.py` | `wled_128x64_display_43.py` | 64x32 display at `192.168.178.43` |
+| `wled_128x64_display_43.py` | `wled_128x64_display_43.py` | 64x32 display at `192.168.178.45` |
 | `mqtt_source.py` | `mqtt_source.py` | Shared MQTT data source |
 | `0_clock_bold.wbf` | `0_clock_bold.wbf` | Custom clock font used by the 64x32 dashboard |
 | `create_clock_bold_wbf.py` | `create_clock_bold_wbf.py` | Source generator for the custom font |

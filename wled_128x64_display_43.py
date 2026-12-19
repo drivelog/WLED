@@ -1,4 +1,4 @@
-"""Clock and weather dashboard for the 64x32 WLED matrix at 192.168.178.43.
+"""Clock and weather dashboard for the 64x32 WLED matrix at 192.168.178.45.
 
 Derived from wled_128x64_display_247.py, adapted to the smaller 64x32 panel
 (MatrixPortal S3, HUB75 quarter scan).
@@ -33,7 +33,7 @@ import requests
 import mqtt_source
 
 
-DEFAULT_WLED_URL = "http://192.168.178.43/json/state"
+DEFAULT_WLED_URL = "http://192.168.178.45/json/state"
 DEFAULT_BRIGHTNESS = 150
 DEFAULT_NTP_SERVER = "0.wled.pool.ntp.org"
 DEFAULT_LATITUDE = 51.340632
