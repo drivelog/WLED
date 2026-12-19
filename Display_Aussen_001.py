@@ -40,7 +40,7 @@ ORANGE = (255, 120, 0)
 # Clock page colors
 CLOCK_PAGE_GREEN = (0, 60, 12)  # #003C0C fir green: weekday and clock
 CLOCK_PAGE_RED = (55, 0, 12)  # #37000C dark burgundy: date and bottom row values
-WEATHER_COLOR = (50, 45, 0)  # #322D00 dimmed yellow for the weather ticker
+WEATHER_COLOR = (70, 63, 0)  # #463F00 dimmed yellow for the weather ticker
 
 # Slot 1 in the controller is ST-SimpleSquare_20px.wbf.
 SIMPLE_SQUARE_FONT_SELECTOR = 64

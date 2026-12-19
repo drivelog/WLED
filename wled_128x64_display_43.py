@@ -48,7 +48,7 @@ MAX_SEGMENTS = 10  # segment ids 0..MAX_SEGMENTS-1 are managed (unused ones get 
 # Same scheme as the clock page in _247 (Display_Aussen_001.py)
 FIR_GREEN = (0, 60, 12)                  # #003C0C, CLOCK_PAGE_GREEN in _247
 BURGUNDY = (55, 0, 12)                   # #37000C, CLOCK_PAGE_RED in _247
-DIM_YELLOW = (50, 45, 0)                 # #322D00, WEATHER_COLOR in _247
+DIM_YELLOW = (70, 63, 0)                 # #463F00, WEATHER_COLOR in _247
 TIME_COLOR = (110, 0, 24)                # #6E0018, burgundy at twice the brightness
 WEEKDAY_COLOR = FIR_GREEN
 DATE_COLOR = BURGUNDY
