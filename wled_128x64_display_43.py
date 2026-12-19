@@ -23,8 +23,7 @@ import json
 import signal
 import socket
 import traceback
-from datetime import datetime, timedelta
-from math import acos, cos, degrees, pi, radians, sin, tan
+from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable, Optional
 
@@ -34,11 +33,8 @@ import mqtt_source
 
 
 DEFAULT_WLED_URL = "http://192.168.178.45/json/state"
-DEFAULT_BRIGHTNESS = 150
+DEFAULT_BRIGHTNESS = 153  # fixed 60 % of 255, day and night
 DEFAULT_NTP_SERVER = "0.wled.pool.ntp.org"
-DEFAULT_LATITUDE = 51.340632
-DEFAULT_LONGITUDE = 12.374733
-NIGHT_BRIGHTNESS = 6
 DISPLAY_LOCK_PORT = 48143  # _247 uses 48128; a separate port lets both dashboards run side by side
 MQTT_CLIENT_PREFIX = "wled-display-43"  # must differ from _247, brokers drop clients with duplicate IDs
 
@@ -138,54 +134,6 @@ def acquire_display_lock() -> socket.socket | None:
         lock.close()
         return None
     return lock
-
-
-def solar_brightness(
-    now: datetime,
-    maximum: int,
-    latitude: float,
-    longitude: float,
-) -> int:
-    """Calculate a local sunrise-to-sunset brightness curve for the display (same as _247)."""
-    # Germany changes to CEST on the last Sunday in March and returns to CET
-    # on the last Sunday in October. Calculate this locally so Python 3.9 does
-    # not need the separately installed tzdata package on Windows.
-    march_end = datetime(now.year, 3, 31)
-    october_end = datetime(now.year, 10, 31)
-    daylight_start = march_end - timedelta(days=(march_end.weekday() + 1) % 7)
-    daylight_end = october_end - timedelta(days=(october_end.weekday() + 1) % 7)
-    is_daylight_saving = daylight_start.replace(hour=2) <= now < daylight_end.replace(hour=3)
-    day = now.timetuple().tm_yday
-    minutes = now.hour * 60 + now.minute + now.second / 60
-    gamma = 2 * pi / 365 * (day - 1 + (minutes / 60 - 12) / 24)
-    equation_of_time = 229.18 * (
-        0.000075 + 0.001868 * cos(gamma) - 0.032077 * sin(gamma)
-        - 0.014615 * cos(2 * gamma) - 0.040849 * sin(2 * gamma)
-    )
-    solar_declination = (
-        0.006918 - 0.399912 * cos(gamma) + 0.070257 * sin(gamma)
-        - 0.006758 * cos(2 * gamma) + 0.000907 * sin(2 * gamma)
-        - 0.002697 * cos(3 * gamma) + 0.00148 * sin(3 * gamma)
-    )
-    cos_hour_angle = (
-        cos(radians(90.833)) / (cos(radians(latitude)) * cos(solar_declination))
-        - tan(radians(latitude)) * tan(solar_declination)
-    )
-    if cos_hour_angle >= 1:
-        return NIGHT_BRIGHTNESS
-    if cos_hour_angle <= -1:
-        return min(maximum, 150)
-
-    hour_angle = degrees(acos(cos_hour_angle))
-    offset_minutes = 120 if is_daylight_saving else 60
-    solar_noon = 720 - 4 * longitude - equation_of_time + offset_minutes
-    sunrise = solar_noon - 4 * hour_angle
-    sunset = solar_noon + 4 * hour_angle
-    if not sunrise <= minutes <= sunset:
-        return NIGHT_BRIGHTNESS
-
-    progress = (minutes - sunrise) / (sunset - sunrise)
-    return round(NIGHT_BRIGHTNESS + (min(maximum, 150) - NIGHT_BRIGHTNESS) * sin(pi * progress))
 
 
 def configure_wled_time(wled_state_url: str) -> None:
@@ -482,12 +430,11 @@ def arguments() -> argparse.Namespace:
     parser.add_argument(
         "--brightness",
         type=int,
-        choices=range(NIGHT_BRIGHTNESS, 151),
+        choices=range(1, 256),
+        metavar="1-255",
         default=DEFAULT_BRIGHTNESS,
-        help=f"Maximum daytime brightness; night brightness remains {NIGHT_BRIGHTNESS} (default: 150)",
+        help=f"Fixed brightness 1..255, day and night (default: {DEFAULT_BRIGHTNESS} = 60 %%)",
     )
-    parser.add_argument("--latitude", type=float, default=DEFAULT_LATITUDE, help="Location latitude (default: Leipzig)")
-    parser.add_argument("--longitude", type=float, default=DEFAULT_LONGITUDE, help="Location longitude (default: Leipzig)")
     return parser.parse_args()
 
 
@@ -515,7 +462,7 @@ def main() -> None:
                 if weather_text != last_weather:
                     print(f"{now:%H:%M:%S} weather: {weather_text}", flush=True)
                     last_weather = weather_text
-                brightness = solar_brightness(now, args.brightness, args.latitude, args.longitude)
+                brightness = args.brightness
                 frame = build_frame(now, weather_text, args.page_seconds)
                 # Only talk to the controller when something visible changes; WLED renders
                 # the clock tokens and scrolls the ticker on its own.
