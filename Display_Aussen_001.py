@@ -39,7 +39,7 @@ YELLOW = (255, 190, 0)
 ORANGE = (255, 120, 0)
 DARK_GREEN = (0, 70, 0)  # #004600
 CLOCK_PAGE_RED = (55, 0, 0)  # #370000, clock page except date and weather ticker
-WEATHER_ORANGE = (75, 30, 0)  # #4B1E00, dark orange for the weather ticker
+WEATHER_ORANGE = (75, 42, 0)  # #4B2A00, dark orange for the weather ticker
 
 # Slot 1 in the controller is ST-SimpleSquare_20px.wbf.
 SIMPLE_SQUARE_FONT_SELECTOR = 64
