@@ -4,6 +4,10 @@ The active scripts are stored on `\\192.168.178.41\projekte\python\pm2`.
 The current `start_gui.py` expects the Windows path
 `S:\shares\Projekte\python\pm2` to resolve to that folder.
 
+On the Linux development machine the share is mounted permanently via
+`/etc/fstab` (systemd automount, credentials in `/etc/smb-credentials-nas`),
+so the runtime folder is `/mnt/projekte/python/pm2`.
+
 ## Repository-to-runtime mapping
 
 | Repository file | Runtime file | Purpose |
