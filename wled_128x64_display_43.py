@@ -251,7 +251,7 @@ def snow_segment() -> dict[str, Any]:
         "stopY": PANEL_HEIGHT,
         "fx": 192,
         "n": "",
-        "sx": 5,     # very slow fall; below 50 the effect adds friction 50 - sx (gentle drifting)
+        "sx": 15,    # slow fall; below 50 the effect adds friction 50 - sx (gentle drifting)
         "ix": 240,   # spawn rate: one flake every 8 frames (about 5 per second)
         "c1": 0,     # smallest particle size
         "c2": 0,     # hardness 0 = no collisions
